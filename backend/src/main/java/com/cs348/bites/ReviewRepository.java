@@ -103,7 +103,7 @@ public class ReviewRepository {
             rs.getLong("review_count"));
 
     /** Venues ranked by average score among reviews tagged with the chosen occasion. */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public List<DiscoverRow> discover(int occasionId, Integer maxPrice, String area,
                                       Boolean diningDollars, int minReviews, int limit) {
         MapSqlParameterSource p = new MapSqlParameterSource()

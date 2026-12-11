@@ -23,6 +23,15 @@ export default function ReviewForm({ users, venues, mealPeriods, occasions, edit
     }
   }, [editing]);
 
+  useEffect(() => {
+    if (!editing) return undefined;
+    function closeOnEscape(event) {
+      if (event.key === "Escape") onCancel();
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [editing, onCancel]);
+
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   async function submit(e) {
@@ -44,9 +53,12 @@ export default function ReviewForm({ users, venues, mealPeriods, occasions, edit
     }
   }
 
-  return (
-    <section className="card">
-      <h2>{editing ? `Edit review #${editing.reviewId}` : "Add review"}</h2>
+  const formContent = (
+    <section className="card review-form-card">
+      <div className="modal-heading">
+        <h2 id="edit-review-title">{editing ? `Edit review #${editing.reviewId}` : "Add review"}</h2>
+        {editing && <button type="button" className="modal-close" aria-label="Close edit dialog" onClick={onCancel}>×</button>}
+      </div>
       <form onSubmit={submit}>
         <div className="grid">
           <label>User
@@ -92,5 +104,17 @@ export default function ReviewForm({ users, venues, mealPeriods, occasions, edit
         </div>
       </form>
     </section>
+  );
+
+  if (!editing) return formContent;
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onCancel();
+    }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="edit-review-title">
+        {formContent}
+      </div>
+    </div>
   );
 }

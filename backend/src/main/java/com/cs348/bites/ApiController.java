@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import jakarta.validation.ConstraintViolationException;
 import java.time.LocalDate;
@@ -118,5 +119,10 @@ public class ApiController {
                 .map(v -> v.getMessage())
                 .orElse("Invalid filter parameter");
         return ResponseEntity.badRequest().body(msg);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<String> handlerMethodValidation(HandlerMethodValidationException e) {
+        return ResponseEntity.badRequest().body("Invalid filter parameter");
     }
 }
